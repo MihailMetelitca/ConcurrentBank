@@ -1,17 +1,31 @@
 package org.mihailMetelitca;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        ConcurrentBank bank = new ConcurrentBank();
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+        // Создание счетов
+        BankAccount account1 = bank.createAccount(1000);
+        BankAccount account2 = bank.createAccount(500);
+
+        // Перевод между счетами
+        Thread transferThread1 = new Thread(() -> bank.transfer(account1, account2, 200));
+        //account1 = 800, account2 = 700
+        Thread transferThread2 = new Thread(() -> bank.transfer(account2, account1, 100));
+        //account1 = 900, account2 = 600
+
+        transferThread1.start();
+        transferThread2.start();
+
+        try {
+            transferThread1.join();
+            transferThread2.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         }
+
+        // Вывод общего баланса
+        System.out.println("Total balance: " + bank.getTotalBalance());
     }
 }
